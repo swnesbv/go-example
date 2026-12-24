@@ -1,0 +1,14 @@
+{{template "./tpl/base.html"}}
+
+{{define "title"}} verification {{end}}
+
+{{block "content" .}}
+
+<h1 class="container h6 m-3">Подтверждение email</h1>
+
+<form class="card p-3 m-3" method="POST">
+    <p>Нажмите кнопку, чтобы подтвердить новый email.</p>
+    <button type="submit" class="btn btn-sm btn-outline-primary">Подтвердить</button>
+</form>
+
+{{end}}

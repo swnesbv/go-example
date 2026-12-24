@@ -1,0 +1,21 @@
+
+{{template "./tpl/base.html"}}
+{{define "title"}} auth user {{end}}
+
+{{ block "content" . }}
+
+<h1 class="container lead my-3">auth user</h1>
+
+<div class="card">
+	<div class="card-body">
+		<sup>user id</sup>
+		<p>{{ .User_id }}</p>
+		<sup>email</sup>
+		<p>{{ .Email }}</p>
+		<sup>name</sup>
+		<p>{{ .Username }}</p>
+
+	</div>
+</div>
+
+{{end}}

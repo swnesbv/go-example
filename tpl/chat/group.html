@@ -1,0 +1,148 @@
+{{define "title"}} group chat {{end}}
+
+{{ block "content" . }}
+
+<h1 class="lead my-3">group 🗨️ Chat</h1>
+
+<div class="card">
+
+<div class="card-header">
+    <h2 class="lead"><small>group:</small> {{ .D.Title }}</h2>
+</div>
+
+<div class="card-body">
+<ul class="list-group list-group-flush">
+
+    <li class="list-group-item">
+        <span class="badge text-bg-light">id:</span> {{ .D.Id }}, <span class="badge text-bg-light">author:</span> {{ .D.Owner }}
+    </li>
+    <li class="list-group-item">
+        <sup>title:</sup> {{ .D.Title }}
+    </li>
+    <li class="list-group-item">
+        <sup>description:</sup> {{ .D.Description }}
+    </li>
+
+    <li class="list-group-item">
+    <sup>created:</sup>
+    <time>
+    {{ .D.Created_at.Format "2006-01-02 15:04:05" }}
+    </time>
+    </li>
+
+    <li class="list-group-item">
+    {{ if ne .D.Updated_at nil }}
+    <sup>updated:</sup>
+    <time>
+    {{ .D.Updated_at.Format "2006-01-02 15:04:05" }}
+    </time>
+    {{ else }}
+        there are no updates
+    {{end}}
+    </li>
+</ul>
+</div>
+
+{{ if ne .D.Img nil }}
+<figure class="m-2">
+    <img src="{{ .D.Img }}" height="256">
+</figure>
+{{ else }}
+no img
+{{end}}
+
+</div>
+
+<h2 class="lead m-3">message</h2>
+
+<div class="card">
+    {{ range .I }}
+    <ul class="list-group list-group-flush">
+        <li class="list-group-item">
+            <sup class="float-end mt-2">coming</sup>
+            {{ .Coming }}
+        </li>
+    </ul>
+    {{end}}
+</div>
+
+<div class="card m-3">
+    <div id="msg" class="card-body" style="max-height: 20rem; overflow-y: auto;"></div>
+</div>
+
+<div class="card">
+<div class="card-body mb-3">
+
+    <form class="card p-2 mb-1" method="POST">
+        <sup class="mt-2 ms-2">message</sup>
+        <div class="card-body">
+            <input name="message" type="text" id="messageinput" class="form-control" value="Lorem ipsum">
+        </div>
+
+        <div class="card-footer">
+            <input id="btnmsg" type="submit" value="send" class="btn btn-sm btn-outline-primary my-2">
+            <span id="ws-status" class="small text-secondary ms-2"></span>
+        </div>
+    </form>
+
+    <div id="target"></div>
+</div>
+</div>
+
+<script>
+(() => {
+    const add_msg = document.getElementById("msg");
+    const form = document.querySelector("form");
+    const messageinput = document.getElementById("messageinput");
+    const btnmsg = document.getElementById("btnmsg");
+    const statusEl = document.getElementById("ws-status");
+
+    const ws_scheme = window.location.protocol === "https:" ? "wss" : "ws";
+    const ws_url = `${ws_scheme}://${window.location.host}/group/rs?id={{ .D.Id }}`;
+
+    let ws = null;
+    let tries = 0;
+
+    function appendMessage(text) {
+        const div = document.createElement("div");
+        div.className = "shadow w-75 list-group-item float-end my-1";
+        div.textContent = text; // было innerHTML += ... (XSS)
+        add_msg.appendChild(div);
+        add_msg.scrollTop = add_msg.scrollHeight;
+    }
+
+    function setStatus(text, ok) {
+        statusEl.textContent = text;
+        statusEl.className = ok ? "small text-success ms-2" : "small text-danger ms-2";
+        btnmsg.disabled = !ok;
+    }
+
+    function connect() {
+        ws = new WebSocket(ws_url);
+        ws.onopen = () => { tries = 0; setStatus("online", true); };
+        ws.onmessage = (event) => {
+            let data;
+            try { data = JSON.parse(event.data); } catch { return; }
+            if (data && typeof data.message === "string") appendMessage(data.message);
+        };
+        ws.onclose = () => {
+            setStatus("соединение потеряно", false);
+            if (tries < 5) { tries++; setTimeout(connect, 1000 * tries); }
+        };
+        ws.onerror = () => { try { ws.close(); } catch {} };
+    }
+
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = messageinput.value.trim();
+        if (!text) return;
+        if (!ws || ws.readyState !== WebSocket.OPEN) { setStatus("нет соединения", false); return; }
+        ws.send(JSON.stringify({ message: text }));
+        messageinput.value = "";
+    });
+
+    connect();
+})();
+</script>
+
+{{end}}

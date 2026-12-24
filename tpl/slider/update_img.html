@@ -1,0 +1,145 @@
+{{template "./tpl/base.html"}}
+{{define "title"}} update slider img {{end}}
+
+{{ block "content" . }}
+
+<h1 class="lead my-3">update slider img</h1>
+
+<div class="card">
+    <div class="flex_start">
+    <div class="card-body">
+    <ul class="list-group list-group-flush">
+        <li class="list-group-item">
+            <span class="badge text-bg-primary">completed</span> {{ .I.Completed }}
+        </li>
+        <li class="list-group-item">
+        <span class="badge text-bg-light">id</span>{{ .I.Id }}
+        <span class="badge text-bg-light">owner</span>{{ .I.Owner }}
+        <span class="badge text-bg-light">collection</span>{{ .I.Collection_id }}
+        </li>
+    </ul>
+    </div>
+    <div class="card-body">
+    <ul class="list-group list-group-flush">
+        {{ if ne .I.Lt_t nil }}
+        {{ range .I.Lt_t }}
+        <li class="list-group-item">
+            <span class="badge text-bg-light">+ title +</span> {{ . }}
+        </li>
+        {{end}}
+        {{end}}
+        {{ if ne .I.Lt_d nil }}
+        {{ range .I.Lt_d }}
+        <li class="list-group-item">
+            <span class="badge text-bg-light">+ description +</span> {{ . }}
+        </li>
+        {{end}}
+        {{end}}
+    </ul>
+    </div>
+    <div class="card-body">
+    <ul class="list-group list-group-flush">
+        {{ if ne .I.To_art nil }}
+        <li class="list-group-item">
+            <sup class="badge text-bg-light">to art</sup> id {{ .I.To_art }}
+        </li>
+        {{end}}
+        {{ if ne .I.To_sch nil }}
+        <li class="list-group-item">
+            <sup class="badge text-bg-light">to sch</sup> id {{ .I.To_sch }}
+        </li>
+        {{end}}
+        {{ if ne .I.To_prv_d nil }}
+        <li class="list-group-item">
+            <sup class="badge text-bg-light">to prv_d</sup> id {{ .I.To_prv_d }}
+        </li>
+        {{end}}
+        {{ if ne .I.To_prv_h nil }}
+        <li class="list-group-item">
+            <sup class="badge text-bg-light">to prv_h</sup> id {{ .I.To_prv_h }}
+        </li>
+        {{end}}
+    </ul>
+    </div>
+    <div class="card-body">
+    <ul class="list-group list-group-flush">
+        <li class="list-group-item">
+        <span class="badge text-bg-light">created</span>
+        <time>
+        {{ .I.Created_at.Format "2006-01-02 15:04:05" }}
+        </time>
+        </li>
+        <li class="list-group-item">
+        {{ if ne .I.Updated_at nil }}
+        <sup>updated</sup>
+        <time>
+        {{ .I.Updated_at.Format "2006-01-02 15:04:05" }}
+        </time>
+        {{ else }}
+            there are no updates
+        {{end}}
+        </li>
+    </ul>
+    </div>
+    </div>
+</div>
+
+
+<form name="form1" class="card" method="POST" enctype="multipart/form-data">
+
+    <div class="mt-5">
+        <sup class="float-start mb-2">completed</sup>
+        <input type="checkbox" name="completed" />
+    </div>
+
+    <h5 class="m-2"><sup>update img collection</sup></h5>
+    <div class="collection">
+        {{ range .I.Pfile }}
+        <div>
+            <input type="hidden" name="del" value="0"><input type="checkbox" data-toggle aria-label="del">
+            <input type="hidden" name="path" value="{{ . }}" />
+            <sup>del</sup>
+        </div>
+        <figure class="collection">
+            <img class="pfile" src="{{ . }}">
+            <figcaption>img</figcaption>
+        </figure>
+        {{end}}
+    </div>
+
+    <div id="addi" class="card-body"></div>
+    <div class="card-footer">
+        <button type="button" class="btn btn-sm btn-outline-primary" data-add="addi" data-type="file" data-name="file">
+            image - add input
+        </button>
+    </div>
+
+    <div class="card-footer">
+    <input type="submit" value="submit" class="btn btn-sm btn-outline-primary mt-2">
+    </div>
+</form>
+
+
+<script>
+document.querySelectorAll("button[data-add]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+        const box = document.getElementById(btn.dataset.add);
+        if (!box) return;
+        const inp = document.createElement("input");
+        inp.type = btn.dataset.type || "text";
+        inp.name = btn.dataset.name;
+        inp.className = "form-control mt-2";
+        if (inp.type === "file") inp.accept = "image/*";
+        box.appendChild(inp);
+    });
+});
+document.addEventListener("change", (e) => {
+    const cb = e.target;
+    if (cb.matches('input[type="checkbox"][data-toggle]')) {
+        const hidden = cb.previousElementSibling;
+        if (hidden && hidden.type === "hidden") hidden.value = cb.checked ? "1" : "0";
+    }
+});
+</script>
+
+{{end}}
